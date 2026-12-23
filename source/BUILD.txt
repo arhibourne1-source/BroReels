@@ -1,0 +1,12 @@
+Необязательная сборка исходных сцен • Linux с GCC, FFmpeg, NumPy и SciPy
+Запускайте только в каталоге source. Команды создают новые копии в этом каталоге. В конце перенесите нужные файлы в media вручную.
+
+g++ -fopenmp -ffast-math -O3 -std=c++17 coast.cpp -o coast
+for spec in 0:dawn 1:coast 2:deep
+do
+  ./coast "${spec%:*}" 1080 0 186 | ffmpeg -n -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i pipe:0 -an -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -crf 17 -preset veryfast -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart "${spec#*:}.mp4"
+done
+python3 music.py
+ffmpeg -n -i score.wav -c:a aac -b:a 224k score.m4a
+
+Аргументы coast по порядку — номер сцены, ширина кадра (выберите 720 или 1080), начальное время в секундах и количество кадров при частоте 30 кадров в секунду.
